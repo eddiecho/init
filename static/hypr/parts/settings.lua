@@ -80,6 +80,8 @@ hl.config({
 		mouse_move_enables_dpms = true,
 		key_press_enables_dpms = true,
 		force_default_wallpaper = -1,
+		-- The leader popup aligns its columns with spaces. Keep a monospace font here.
+		font_family = "SFMono",
 	},
 	ecosystem = {
 		no_update_news = true,
