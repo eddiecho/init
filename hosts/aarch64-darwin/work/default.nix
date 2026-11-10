@@ -27,6 +27,11 @@
       autoEnable = false;
     };
 
+    # Append, not prepend, so Nix tools take priority over Homebrew tools.
+    programs.zsh.initContent = ''
+      path+=(/opt/homebrew/bin /opt/homebrew/sbin)
+    '';
+
     home.stateVersion = vals.stateVersion;
   };
 
