@@ -2,6 +2,10 @@ local M = {}
 
 local SUBMAP = "leader"
 
+-- The catppuccin home-manager module generates themes/catppuccin.lua. Hosts without catppuccin do not have this file.
+local has_theme, theme = pcall(require, "themes.catppuccin")
+local accent = has_theme and theme.accent or nil
+
 local rows = {}
 local seen = {}
 local popup
@@ -37,7 +41,13 @@ end
 local function enter()
 	hl.dispatch(hl.dsp.submap(SUBMAP))
 	hide()
-	popup = hl.notification.create({ text = popup_text(), timeout = 60000, icon = "none", font_size = 12 })
+	popup = hl.notification.create({
+		text = popup_text(),
+		timeout = 60000,
+		icon = "none",
+		font_size = 12,
+		color = accent,
+	})
 end
 
 local function leave()

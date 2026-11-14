@@ -60,6 +60,7 @@
     };
     moonlight.enable = true;
     steam.enable = true;
+    lutris.enable = true;
     disableWakeSources = {
       enable = true;
       devices = ["XHCI" "TXHC" "TDM0" "TDM1" "TRP0" "TRP1" "TRP2" "TRP3"];
