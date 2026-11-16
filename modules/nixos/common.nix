@@ -31,6 +31,7 @@ in {
       htop
       hwinfo
       jq
+      nix-output-monitor
       pkg-config
       ripgrep
       tldr

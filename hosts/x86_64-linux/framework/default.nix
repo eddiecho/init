@@ -68,6 +68,8 @@
     loader.efi.canTouchEfiVariables = true;
   };
 
+  services.bootvine.enable = true;
+
   users.mutableUsers = true;
 
   # iwctl station wlan0 connect "wifi-name"

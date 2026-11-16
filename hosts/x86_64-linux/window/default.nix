@@ -1,5 +1,9 @@
 # System config for WSL based systems
-{vals, ...}: rec {
+{
+  vals,
+  pkgs,
+  ...
+}: rec {
   settings = {
     username = vals.username;
     fullName = vals.fullName;
@@ -49,6 +53,9 @@
     enable = false;
     autoEnable = false;
   };
+
+  # Pexer (a libghostty terminal) does not ship this terminfo entry.
+  environment.systemPackages = [pkgs.ghostty.terminfo];
 
   users.mutableUsers = true;
 

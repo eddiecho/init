@@ -85,6 +85,8 @@
     kernelParams = lib.mkAfter ["nvme.noacpi=0"];
   };
 
+  services.bootvine.enable = true;
+
   users.mutableUsers = true;
 
   # iwctl station wlan0 connect "wifi-name"

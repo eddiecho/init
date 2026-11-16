@@ -57,11 +57,15 @@ sync-nvim-to-win:
     fi
 
 nixos: nvim claude sync-nvim-to-win && hypr-luarc
+    #!/usr/bin/env bash
+    set -euo pipefail
     git update-index --skip-worktree config.json
-    sudo env "PATH=$PATH" {{ nixos_cmd }} switch --flake .#${NIXOS_FLAKE_NAME}
+    sudo env "PATH=$PATH" {{ nixos_cmd }} switch --flake .#${NIXOS_FLAKE_NAME} --log-format internal-json -v |& nom --json
 
 build:
-    sudo env "PATH=$PATH" {{ nixos_cmd }} build --flake .#${NIXOS_FLAKE_NAME}
+    #!/usr/bin/env bash
+    set -euo pipefail
+    sudo env "PATH=$PATH" {{ nixos_cmd }} build --flake .#${NIXOS_FLAKE_NAME} --log-format internal-json -v |& nom --json
 
 fmt:
     nix fmt .

@@ -14,6 +14,7 @@ in {
       cloc
       curl
       fd
+      nix-output-monitor
       file
       home-manager
       htop

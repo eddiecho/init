@@ -60,6 +60,11 @@
     # broken, and upstream pins a working fastmcp.
     mcp-nixos.url = "github:utensils/mcp-nixos";
 
+    bootvine = {
+      url = "git+https://codeberg.org/wvhulle/bootvine";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     sfmono = {
       url = "path:./static/fonts/SFMono";
       flake = false;
@@ -85,6 +90,7 @@
             just
             git-lfs
             jq
+            nix-output-monitor
           ];
         };
       }
@@ -117,6 +123,7 @@
                   inputs.catppuccin.nixosModules.catppuccin
                   inputs.nix-index-database.nixosModules.default
                   inputs.disko.nixosModules.disko
+                  inputs.bootvine.nixosModules.default
                   {
                     programs.nix-index-database.comma.enable = true;
                     networking.hostName = name;
