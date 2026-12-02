@@ -13,6 +13,7 @@ require("ibl").setup()
 
 local ensure_installed = {
 	"bash",
+	"c3",
 	"cmake",
 	"comment",
 	"cpp",
@@ -44,4 +45,13 @@ local to_install = vim.iter(ensure_installed)
 
 require("nvim-treesitter").install(to_install, {
 	summary = false,
+})
+
+vim.api.nvim_create_autocmd("FileType", {
+	callback = function(args)
+		local lang = vim.treesitter.language.get_lang(args.match)
+		if lang and vim.treesitter.language.add(lang) then
+			vim.treesitter.start(args.buf, lang)
+		end
+	end,
 })

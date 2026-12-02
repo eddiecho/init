@@ -5,7 +5,7 @@ vim.pack.add({
 	"https://github.com/folke/lazydev.nvim",
 	"https://github.com/folke/trouble.nvim",
 	"https://github.com/rachartier/tiny-inline-diagnostic.nvim",
-  "https://github.com/CoreyKaylor/diffbandit.nvim",
+	"https://github.com/CoreyKaylor/diffbandit.nvim",
 })
 
 require("lsp")
