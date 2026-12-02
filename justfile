@@ -89,5 +89,20 @@ update *inputs:
     git pull --rebase
     nix flake update {{ inputs }}
 
+# Update all flake inputs except SKIP, e.g. when a forge is down.
+update-except +SKIP:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    git pull --rebase
+    inputs=$(SKIP="{{ SKIP }}" nix eval --raw --impure --expr '
+      let
+        all = builtins.attrNames (builtins.fromJSON (builtins.readFile ./flake.lock)).nodes.root.inputs;
+        skip = builtins.filter (x: builtins.isString x && x != "") (builtins.split " " (builtins.getEnv "SKIP"));
+        unknown = builtins.filter (x: !(builtins.elem x all)) skip;
+      in
+        if unknown != [] then throw "unknown flake inputs: ${toString unknown}"
+        else toString (builtins.filter (n: !(builtins.elem n skip)) all)')
+    nix flake update $inputs
+
 repair:
     sudo nix-store --verify --check-contents --repair
