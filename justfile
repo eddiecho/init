@@ -1,5 +1,9 @@
 nixos_cmd := if os() == "macos" { "darwin-rebuild" } else { "nixos-rebuild" }
 
+# nom has no option to hide build logs. This filter removes the build log
+# events (type 101) from the internal-json stream before nom reads it.
+drop_build_logs := "rg --line-buffered -v '^@nix \\{\"action\":\"result\",.*\"type\":101\\}$'"
+
 default: nixos
 
 gc:
@@ -61,13 +65,13 @@ nixos: nvim claude sync-nvim-to-win && hypr-luarc
     set -euo pipefail
     git update-index --skip-worktree config.json
     sudo -v
-    sudo env "PATH=$PATH" {{ nixos_cmd }} switch --flake .#${NIXOS_FLAKE_NAME} --log-format internal-json -v |& nom --json
+    sudo env "PATH=$PATH" {{ nixos_cmd }} switch --flake .#${NIXOS_FLAKE_NAME} --log-format internal-json |& {{ drop_build_logs }} | nom --json
 
 build:
     #!/usr/bin/env bash
     set -euo pipefail
     sudo -v
-    sudo env "PATH=$PATH" {{ nixos_cmd }} build --flake .#${NIXOS_FLAKE_NAME} --log-format internal-json -v |& nom --json
+    sudo env "PATH=$PATH" {{ nixos_cmd }} build --flake .#${NIXOS_FLAKE_NAME} --log-format internal-json |& {{ drop_build_logs }} | nom --json
 
 fmt:
     nix fmt .
