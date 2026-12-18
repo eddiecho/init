@@ -15,8 +15,9 @@ end
 
 local utils = require("utils")
 
+-- progress_status() returns text such as "50%(2)". The statusline reads "%(" as the start of a group.
 local function progress()
-	return vim.trim(vim.ui.progress_status())
+	return (vim.trim(vim.ui.progress_status()):gsub("%%", "%%%%"))
 end
 
 -- lualine refreshes the statusline only every 1000 ms by default. Refresh it on each progress message.

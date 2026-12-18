@@ -65,7 +65,7 @@ vimui.enable({
 	enable = true,
 	msg = {
 		targets = {
-			[""] = "msg",
+			default = "msg",
 			empty = "cmd",
 			bufwrite = "msg",
 			confirm = "cmd",
@@ -93,21 +93,19 @@ vimui.enable({
 			typed_cmd = "cmd",
 		},
 
-		cmd = {
-			height = 0.5,
-		},
 		dialog = {
 			height = 0.5,
 		},
 		msg = {
 			height = 0.3,
-			timeout = 5000,
 		},
 		pager = {
-			height = 1,
+			-- A height of 1 or more is a row count. A height less than 1 is a fraction of 'lines'.
+			height = 0.999,
 		},
 	},
 })
+vim.opt.messagesopt:append({ "maxheight:50", "timeout:5000" })
 
 local orig_set_pos = messages.set_pos
 messages.set_pos = function(tgt)
