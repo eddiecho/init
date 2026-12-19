@@ -3,8 +3,9 @@
 Claude Code plugin that registers every language server Neovim's Mason has
 installed.
 
-The marketplace entry uses the `command` plugin source. Claude Code runs
-`generate.sh` at install and again at each startup. The script starts
+The marketplace entry uses the `command` plugin source. Claude Code runs the
+`generate` script from `default.nix` at install and again at each startup.
+The script starts
 headless Neovim with the user config, and `generate.lua` writes
 `plugin.json` from three sources:
 
