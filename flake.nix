@@ -65,6 +65,8 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    flakes.url = "path:./flakes";
+
     sfmono = {
       url = "path:./static/fonts/SFMono";
       flake = false;

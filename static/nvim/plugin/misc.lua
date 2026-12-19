@@ -23,6 +23,7 @@ vim.pack.add({
 	"https://github.com/nemanjamalesija/smart-paste.nvim",
 	-- better folds
 	"https://github.com/chrisgrieser/nvim-origami",
+	"https://github.com/MarcusSanchez/crease.nvim",
 })
 
 require("beacon").setup({})
@@ -33,6 +34,7 @@ require("origami").setup({
 		enabled = false,
 	},
 })
+require("crease").setup({})
 
 vim.o.foldcolumn = "1"
 vim.o.foldlevel = 99
