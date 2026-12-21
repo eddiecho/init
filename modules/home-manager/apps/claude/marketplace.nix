@@ -30,10 +30,10 @@
     cp ${pkgs.writeText "marketplace.json" (builtins.toJSON marketplaceJson)} \
       $out/.claude-plugin/marketplace.json
     ${lib.concatStrings (lib.mapAttrsToList (name: plugin:
-      lib.optionalString (lib.isDerivation plugin.source) ''
-        cp -rL ${plugin.source} $out/plugins/${name}
-      '')
-    cfg.plugins)}
+        lib.optionalString (lib.isDerivation plugin.source) ''
+          cp -rL ${plugin.source} $out/plugins/${name}
+        '')
+      cfg.plugins)}
   '';
 
   marketplacePath = "${config.home.homeDirectory}/.claude/${cfg.marketplaceName}-marketplace";
