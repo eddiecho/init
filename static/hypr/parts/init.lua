@@ -8,13 +8,22 @@ local function start_wallpaper()
 	for _, monitor in ipairs(hl.get_monitors()) do
 		table.insert(screens, "--screen-root " .. monitor.name)
 	end
+	-- At startup, Hyprland emits config.reloaded before it adds the monitors.
+	if #screens == 0 then
+		return
+	end
+	-- At startup, several events call this function at the same time.
+	-- Without the lock, two sequences can both pass the wait loop and start two instances.
+	-- flock -o keeps the lock fd out of the wallpaper process, so the next call does not block on it.
 	hl.exec_cmd(
-		"pkill -x linux-wallpaper; "
+		'flock -o "$XDG_RUNTIME_DIR/linux-wallpaperengine.lock" sh -c \''
+			.. "pkill -x linux-wallpaper; "
 			.. "while pgrep -x linux-wallpaper >/dev/null; do sleep 0.1; done; "
-			.. "exec linux-wallpaperengine --silent "
+			.. "setsid -f linux-wallpaperengine --silent "
 			.. table.concat(screens, " ")
 			.. " "
 			.. wallpaper_id
+			.. "'"
 	)
 end
 
