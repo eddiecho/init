@@ -48,6 +48,7 @@ hl.on("hyprland.start", function()
 	hl.exec_cmd(vars.terminal, { workspace = "1 silent" })
 	hl.exec_cmd(vars.webBrowser, { workspace = "2 silent" })
 	start_discord()
+	hl.exec_cmd("cider-2", { workspace = "4 silent" })
 end)
 
 hl.on("monitor.added", start_wallpaper)
