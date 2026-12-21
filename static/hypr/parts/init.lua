@@ -52,6 +52,8 @@ end)
 
 hl.on("monitor.added", start_wallpaper)
 hl.on("monitor.removed", start_wallpaper)
+-- Video playback stops after suspend and resume. hypridle reloads the config after sleep to restart it.
+hl.on("config.reloaded", start_wallpaper)
 
 require("parts/keybinds")
 require("parts/settings")
