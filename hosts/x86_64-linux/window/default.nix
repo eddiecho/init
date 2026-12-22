@@ -54,7 +54,7 @@
     autoEnable = false;
   };
 
-  # Pexer (a libghostty terminal) does not ship this terminfo entry.
+  # Rex (a libghostty terminal) does not ship this terminfo entry.
   environment.systemPackages = [pkgs.ghostty.terminfo];
 
   users.mutableUsers = true;

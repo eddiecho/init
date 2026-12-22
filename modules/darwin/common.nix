@@ -27,6 +27,13 @@ in {
       wormhole-william
     ];
 
+    # Rex is not in nixpkgs.
+    homebrew = {
+      enable = true;
+      user = username;
+      casks = ["rex-app"];
+    };
+
     users.users.${username} = {
       name = username;
       home = "/Users/${username}";
