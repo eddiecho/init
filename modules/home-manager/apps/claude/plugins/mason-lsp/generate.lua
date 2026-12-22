@@ -1,5 +1,6 @@
 -- Runs inside headless Neovim with the user config loaded. Writes a Claude
--- Code plugin.json that registers every language server Mason has installed.
+-- Code plugin.json that registers every language server the config enables,
+-- from Mason or from PATH.
 local out = assert(os.getenv("MASON_LSP_PLUGIN_JSON"), "MASON_LSP_PLUGIN_JSON is not set")
 
 -- Claude Code matches files by extension, Neovim by filetype. Invert the
@@ -17,11 +18,32 @@ for ext, ft in pairs(vim.filetype.inspect().extension) do
 	end
 end
 
-local package_to_lspconfig = require("mason-lspconfig").get_mappings().package_to_lspconfig
+-- vim.json.encode writes an empty table as []. A server expects an object there.
+local function objects(value)
+	if type(value) ~= "table" then
+		return value
+	end
+	if next(value) == nil then
+		return vim.empty_dict()
+	end
+	local copy = {}
+	for k, v in pairs(value) do
+		copy[k] = objects(v)
+	end
+	return copy
+end
+
+local names = {}
+for _, file in ipairs(vim.api.nvim_get_runtime_file("lsp/*.lua", true)) do
+	local name = vim.fn.fnamemodify(file, ":t:r")
+	if vim.lsp.is_enabled(name) then
+		names[name] = true
+	end
+end
+
 local servers = {}
-for _, package in ipairs(require("mason-registry").get_installed_package_names()) do
-	local name = package_to_lspconfig[package]
-	local config = name and vim.lsp.config[name]
+for name in pairs(names) do
+	local config = vim.lsp.config[name]
 	-- A cmd that is a function starts the server from Lua. Claude Code cannot do that.
 	if config and type(config.cmd) == "table" and config.filetypes then
 		local extension_to_language = {}
@@ -37,6 +59,10 @@ for _, package in ipairs(require("mason-registry").get_installed_package_names()
 				command = command,
 				args = #config.cmd > 1 and vim.list_slice(config.cmd, 2) or nil,
 				extensionToLanguage = extension_to_language,
+				settings = config.settings and next(config.settings) and objects(config.settings) or nil,
+				initializationOptions = config.init_options and next(config.init_options) and objects(
+					config.init_options
+				) or nil,
 			}
 		end
 	end
@@ -44,7 +70,7 @@ end
 
 local plugin = {
 	name = "mason-lsp",
-	description = "Language servers installed by Neovim's Mason",
+	description = "Language servers that Neovim enables",
 	lspServers = servers,
 }
 local file = assert(io.open(out, "w"))

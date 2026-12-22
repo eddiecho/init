@@ -71,6 +71,13 @@
       url = "path:./static/fonts/SFMono";
       flake = false;
     };
+
+    # Only static/nvim/lsp/nixd.lua uses this. It evaluates the flake in place,
+    # so option declarations point into this checkout and not into a store copy.
+    flake-compat = {
+      url = "github:NixOS/flake-compat";
+      flake = false;
+    };
   };
 
   outputs = inputs @ {

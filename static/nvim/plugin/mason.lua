@@ -13,10 +13,6 @@ local ensure_installed = {
 	"zls",
 }
 
-if vim.fn.executable("nix") == 1 then
-	ensure_installed[#ensure_installed + 1] = "nil_ls"
-end
-
 if vim.fn.executable("go") == 1 then
 	ensure_installed[#ensure_installed + 1] = "gopls"
 end
@@ -36,4 +32,9 @@ require("mason-lspconfig").setup({
 
 for _, svr in ipairs(ensure_installed) do
 	vim.lsp.enable(svr)
+end
+
+-- Mason has no nixd package. Home-manager installs it from nixpkgs.
+if vim.fn.executable("nixd") == 1 then
+	vim.lsp.enable("nixd")
 end

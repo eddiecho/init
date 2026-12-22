@@ -2,7 +2,8 @@
   # Claude Code runs this script for the "command" plugin source, at install
   # and at each startup. The script must print exactly one line on stdout:
   # the path of the generated plugin directory.
-  # nvim comes from PATH, so the script uses the user's Neovim and Mason.
+  # nvim comes from PATH, so the script uses the user's Neovim, Mason and
+  # the language servers on the user's PATH.
   # Neovim and the user config can write to stdout. Send that to stderr.
   generate = pkgs.writeShellScript "claude-mason-lsp" ''
     set -eu
@@ -14,7 +15,7 @@
   '';
 in {
   modules.apps.claude.plugins.mason-lsp = {
-    description = "Language servers installed by Neovim's Mason";
+    description = "Language servers that Neovim enables";
     source = {
       source = "command";
       command = "${generate}";

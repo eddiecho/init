@@ -34,6 +34,7 @@ in {
 
     home.packages = with pkgs; [
       tree-sitter
+      nixd
     ];
 
     programs.git.settings.core.editor = lib.mkForce "${lib.getExe cfg.package}";
