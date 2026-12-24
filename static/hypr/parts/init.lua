@@ -15,11 +15,13 @@ local function start_wallpaper()
 	-- At startup, several events call this function at the same time.
 	-- Without the lock, two sequences can both pass the wait loop and start two instances.
 	-- flock -o keeps the lock fd out of the wallpaper process, so the next call does not block on it.
+	-- By default, the wallpaper pauses when a fullscreen window exists on any workspace.
+	-- If it starts while paused, it draws no frame and the background stays black.
 	hl.exec_cmd(
 		'flock -o "$XDG_RUNTIME_DIR/linux-wallpaperengine.lock" sh -c \''
 			.. "pkill -x linux-wallpaper; "
 			.. "while pgrep -x linux-wallpaper >/dev/null; do sleep 0.1; done; "
-			.. "setsid -f linux-wallpaperengine --silent "
+			.. "setsid -f linux-wallpaperengine --silent --fullscreen-pause-only-active "
 			.. table.concat(screens, " ")
 			.. " "
 			.. wallpaper_id
