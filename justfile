@@ -1,6 +1,7 @@
 nixos_cmd := if os() == "macos" { "darwin-rebuild" } else { "nixos-rebuild" }
 
-priv := "doas"
+# A machine that has not switched to this config yet has no doas. Use sudo there.
+priv := `command -v doas >/dev/null 2>&1 && echo doas || echo sudo`
 
 # nom has no option to hide build logs. This filter removes the build log
 # events (type 101) from the internal-json stream before nom reads it.
