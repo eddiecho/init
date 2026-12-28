@@ -1,8 +1,19 @@
 nixos_cmd := if os() == "macos" { "darwin-rebuild" } else { "nixos-rebuild" }
 
+priv := "doas"
+
 # nom has no option to hide build logs. This filter removes the build log
 # events (type 101) from the internal-json stream before nom reads it.
-drop_build_logs := "rg --line-buffered -v '^@nix \\{\"action\":\"result\",.*\"type\":101\\}$'"
+# The string has no single quote, so it can sit inside the bash -c '...' below.
+drop_build_logs := 'rg --line-buffered -v "^@nix \{\"action\":\"result\",.*\"type\":101\}$"'
+
+# sudo sets SUDO_USER, SUDO_UID and SUDO_GID. doas does not. Nix and libgit2
+# read them to accept a repository and a $HOME that the calling user owns.
+as_root := priv + ' env "PATH=$PATH" SUDO_USER=$(id -un) SUDO_UID=$(id -u) SUDO_GID=$(id -g)'
+
+# doas writes its password prompt to stdout. The pipeline must run inside the
+# doas shell. A pipe on the doas command hides the prompt.
+rebuild_pipeline := "set -o pipefail; " + nixos_cmd + " $0 --flake .#$NIXOS_FLAKE_NAME --log-format internal-json |& " + drop_build_logs + " | nom --json"
 
 default: nixos
 
@@ -10,7 +21,7 @@ gc:
     nix-collect-garbage -d
 
 clean: gc
-    sudo nix-env --delete-generations old --profile /nix/var/nix/profiles/system
+    {{ priv }} nix-env --delete-generations old --profile /nix/var/nix/profiles/system
     nix-store --optimize
 
 nvim:
@@ -58,14 +69,12 @@ nixos: nvim claude sync-nvim-to-win && hypr-luarc
     #!/usr/bin/env bash
     set -euo pipefail
     git update-index --skip-worktree config.json
-    sudo -v
-    sudo env "PATH=$PATH" {{ nixos_cmd }} switch --flake .#${NIXOS_FLAKE_NAME} --log-format internal-json |& {{ drop_build_logs }} | nom --json
+    {{ as_root }} bash -c '{{ rebuild_pipeline }}' switch
 
 build:
     #!/usr/bin/env bash
     set -euo pipefail
-    sudo -v
-    sudo env "PATH=$PATH" {{ nixos_cmd }} build --flake .#${NIXOS_FLAKE_NAME} --log-format internal-json |& {{ drop_build_logs }} | nom --json
+    {{ as_root }} bash -c '{{ rebuild_pipeline }}' build
 
 fmt:
     nix fmt .
@@ -103,4 +112,4 @@ update-except +SKIP:
     nix flake update $inputs
 
 repair:
-    sudo nix-store --verify --check-contents --repair
+    {{ priv }} nix-store --verify --check-contents --repair

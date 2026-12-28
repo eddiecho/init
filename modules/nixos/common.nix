@@ -20,7 +20,23 @@ in {
 
     time.timeZone = "America/Los_Angeles";
 
+    security.sudo.enable = false;
+    security.doas = {
+      enable = true;
+      extraRules = [
+        {
+          groups = ["wheel"];
+          persist = true;
+          keepEnv = true;
+        }
+      ];
+    };
+
     environment.systemPackages = with pkgs; [
+      (runCommand "sudo-doas-symlink" {} ''
+        mkdir -p $out/bin
+        ln -s ${config.security.wrapperDir}/doas $out/bin/sudo
+      '')
       awscli2
       cloc
       curl

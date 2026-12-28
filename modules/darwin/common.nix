@@ -32,7 +32,27 @@ in {
       enable = true;
       user = username;
       casks = ["rex-app"];
+      # /Applications is root-owned on this machine. Homebrew would call sudo,
+      # and activation has no TTY to read a password.
+      caskArgs.appdir = "/Users/${username}/Applications";
     };
+
+    # The activation script runs as root, so it can write to /Applications.
+    # Copy only when Rex.app is missing or older, so a Rex self-update is not
+    # reverted.
+    system.activationScripts.postActivation.text = ''
+      rexSrc="/Users/${username}/Applications/Rex.app"
+      rexDst="/Applications/Rex.app"
+      if [ -d "$rexSrc" ]; then
+        rexSrcVer=$(/usr/bin/defaults read "$rexSrc/Contents/Info" CFBundleVersion)
+        rexDstVer=$(/usr/bin/defaults read "$rexDst/Contents/Info" CFBundleVersion 2>/dev/null || echo 0)
+        if [ "$rexSrcVer" -gt "$rexDstVer" ]; then
+          echo "copying Rex.app to /Applications..." >&2
+          rm -rf "$rexDst"
+          /usr/bin/ditto "$rexSrc" "$rexDst"
+        fi
+      fi
+    '';
 
     users.users.${username} = {
       name = username;

@@ -12,6 +12,7 @@
 
   darwin = {
     common.enable = true;
+    doas.enable = true;
   };
 
   home-manager.users.${settings.username} = {
