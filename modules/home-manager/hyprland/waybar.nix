@@ -29,7 +29,7 @@ in {
           modules-left = ["hyprland/workspaces" "cava"];
           modules-center = ["clock" "custom/notification"];
           # modules-center = ["idle_inhibitor" "clock"];
-          modules-right = ["cpu" "memory" "pulseaudio" "network" "bluetooth" "tray" "battery"];
+          modules-right = ["cpu" "memory" "pulseaudio" "pulseaudio#microphone" "network" "bluetooth" "tray" "battery"];
 
           "custom/notification" = {
             tooltip = false;
@@ -595,6 +595,15 @@ in {
         }
 
         #pulseaudio.muted {
+          color: @red;
+        }
+
+        /* The muted class tracks the output device. Only source-muted tracks the microphone. */
+        #pulseaudio.microphone.muted {
+          color: @lavender;
+        }
+
+        #pulseaudio.microphone.source-muted {
           color: @red;
         }
 

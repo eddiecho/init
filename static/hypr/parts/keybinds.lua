@@ -208,6 +208,11 @@ hl.bind(
 	{ repeating = true, locked = true, description = "Toggle microphone mute" }
 )
 hl.bind(
+	vars.mainMod .. " + SHIFT + M",
+	hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"),
+	{ locked = true, description = "Toggle microphone mute" }
+)
+hl.bind(
 	"XF86MonBrightnessUp",
 	hl.dsp.exec_cmd("brightnessctl s 5%+"),
 	{ repeating = true, locked = true, description = "Brightness up" }

@@ -88,6 +88,14 @@
 
   services.bootvine.enable = true;
 
+  # Fn+F10 (airplane mode) sends KEY_RFKILL. CONFIG_RFKILL_INPUT=y makes the
+  # kernel block all radios on that key, so a compositor bind cannot override it.
+  # This remap changes the key to KEY_MICMUTE before the kernel sees KEY_RFKILL.
+  services.udev.extraHwdb = ''
+    evdev:name:FRMW0004:00 32AC:0006 Wireless Radio Control:*
+      KEYBOARD_KEY_100c6=micmute
+  '';
+
   users.mutableUsers = true;
 
   # iwctl station wlan0 connect "wifi-name"
