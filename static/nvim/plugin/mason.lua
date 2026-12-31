@@ -34,7 +34,16 @@ for _, svr in ipairs(ensure_installed) do
 	vim.lsp.enable(svr)
 end
 
--- Mason has no nixd package. Home-manager installs it from nixpkgs.
-if vim.fn.executable("nixd") == 1 then
-	vim.lsp.enable("nixd")
+-- Mason does not install these servers. Home-manager or a project dev shell puts them on PATH.
+-- Neovim must start with that PATH, because the check runs once at startup.
+local path_servers = {
+	clangd = "clangd",
+	nixd = "nixd",
+	pyright = "pyright-langserver",
+	ts_ls = "typescript-language-server",
+}
+for name, executable in pairs(path_servers) do
+	if vim.fn.executable(executable) == 1 then
+		vim.lsp.enable(name)
+	end
 end
